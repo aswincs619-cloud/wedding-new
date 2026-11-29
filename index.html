@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f1e5d3">
+  <meta name="description" content="A wedding invitation celebrating Amala Saju and Anjo Thomas, January 2027.">
+  <title>Amala & Anjo — The Wedding</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&family=Great+Vibes&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="theme-light">
+  <div class="film-gate" id="filmGate" role="dialog" aria-modal="true" aria-label="Wedding invitation film">
+    <div class="film-section" aria-hidden="true">
+      <p class="film-label">A LITTLE STORY OF US · 35MM</p>
+
+      <div class="film-machine">
+        <div class="film-exit-slit">
+          <span></span>
+        </div>
+
+        <div class="film-window">
+          <div class="continuous-film">
+            <div class="film-frame">
+              <img src="assets/couple-tram.jpg" alt="Amala and Anjo">
+              <span>03 · MEMORIES</span>
+            </div>
+            <div class="film-frame">
+              <img src="assets/couple-walking.jpg" alt="Amala and Anjo">
+              <span>02 · TOGETHER</span>
+            </div>
+            <div class="film-frame">
+              <img src="assets/couple-archway.jpg" alt="Amala and Anjo">
+              <span>01 · OUR BEGINNING</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="film-caption">EVERY FRAME HOLDS A MEMORY</p>
+    </div>
+    <p class="film-status" id="filmStatus" role="status" aria-live="polite"></p>
+    <button class="film-gate-enter" id="startFilm" type="button" aria-label="Start the film with sound">START FILM &amp; SOUND</button>
+    <button class="film-gate-enter" id="enterInvitation" type="button" aria-label="Click to open the wedding invitation" hidden>CLICK TO OPEN</button>
+  </div>
+
+  <header class="site-header">
+    <a class="brand" href="#story" aria-label="Amala and Anjo wedding invitation">Amala <span>♡</span> Anjo</a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a href="#story">Our story</a>
+      <a href="#events">Celebrations</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#rsvp">RSVP</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-button" id="musicToggle" type="button" aria-label="Play background music" aria-pressed="false">♫</button>
+      <span class="music-status" id="musicStatus" role="status" aria-live="polite"></span>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">
+        <span aria-hidden="true">☀</span><span aria-hidden="true">☾</span><span class="toggle-knob"></span>
+      </button>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobileNav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+      <a href="#story">Our story</a>
+      <a href="#events">Celebrations</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#rsvp">RSVP</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro-section section-pad" id="story" tabindex="-1">
+      <div class="section-kicker reveal">01 / A little about us</div>
+      <div class="intro-grid">
+        <div class="intro-heading reveal">
+          <p class="script-small">Two hearts,</p>
+          <h1>one beautiful<br><em>journey.</em></h1>
+        </div>
+        <div class="intro-copy reveal">
+          <p class="lead">Some moments become memories. Some people become home.</p>
+          <p>With grateful hearts and the blessings of our families, we invite you to be part of the moments that bring us together as we begin our life as one.</p>
+          <div class="signature">Amala <span>&</span> Anjo</div>
+        </div>
+      </div>
+      <div class="story-photo reveal">
+        <img src="assets/couple-archway.jpg" alt="The couple walking hand in hand through a stone archway">
+        <span class="photo-caption">A moment in time · A lifetime to go</span>
+      </div>
+    </section>
+
+    <section class="countdown-section">
+      <div class="countdown-backdrop"></div>
+      <div class="countdown-content reveal">
+        <p class="eyebrow">The day we've been dreaming of</p>
+        <h2>Counting down to <em>forever</em></h2>
+        <div class="countdown" id="countdown" aria-live="off">
+          <div><strong id="days">---</strong><span>Days</span></div>
+          <i>:</i><div><strong id="hours">--</strong><span>Hours</span></div>
+          <i>:</i><div><strong id="minutes">--</strong><span>Minutes</span></div>
+          <i>:</i><div><strong id="seconds">--</strong><span>Seconds</span></div>
+        </div>
+        <p class="countdown-date">Saturday · 9 January 2027 · 11:00 AM</p>
+      </div>
+    </section>
+
+    <section class="events-section section-pad" id="events">
+      <div class="section-kicker reveal">02 / Save the dates</div>
+      <div class="section-heading reveal">
+        <p class="script-small">The celebrations</p>
+        <h2>Four moments. <em>One beginning.</em></h2>
+        <p>We would love to have you with us at every step.</p>
+      </div>
+      <div class="event-list">
+        <article class="event-card reveal">
+          <div class="event-index">01</div><div class="event-info"><span class="event-type">Family celebration</span><h3>Fixation</h3><p>Monday, 28 December 2026</p><span class="event-time">6:00 PM</span></div>
+          <div class="event-place"><span class="place-label">Venue</span><strong>To be announced</strong><small>Location details will be shared soon.</small></div>
+          <a class="event-arrow" href="#rsvp" aria-label="Ask about fixation details">↗</a>
+        </article>
+        <article class="event-card reveal">
+          <div class="event-index">02</div><div class="event-info"><span class="event-type">A promise of forever</span><h3>Engagement</h3><p>Saturday, 2 January 2027</p><span class="event-time">11:00 AM</span></div>
+          <div class="event-place"><span class="place-label">St. Antony's Syro-Malabar Church</span><strong>Pothy, Vadayar</strong><small>Thalayolaparambu, Kerala</small><a class="text-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=St.+Antony%27s+Syro-Malabar+Church+Pothy+Kalayathumkunnu+Road+Thalayolaparambu+Vadayar+Kerala">Get directions ↗</a></div>
+          <a class="event-arrow" href="https://www.google.com/maps/search/?api=1&query=St.+Antony%27s+Syro-Malabar+Church+Pothy+Kalayathumkunnu+Road+Thalayolaparambu+Vadayar+Kerala" target="_blank" rel="noopener" aria-label="Open engagement church map">↗</a>
+        </article>
+        <article class="event-card reveal">
+          <div class="event-index">03</div><div class="event-info"><span class="event-type">The night before</span><h3>Wedding Eve</h3><p>Thursday, 7 January 2027</p><span class="event-time">7:00 PM</span></div>
+          <div class="event-place"><span class="place-label">Venue</span><strong>To be announced</strong><small>Location details will be shared soon.</small></div>
+          <a class="event-arrow" href="#rsvp" aria-label="Ask about wedding eve details">↗</a>
+        </article>
+        <article class="event-card reveal">
+          <div class="event-index">04</div><div class="event-info"><span class="event-type">The day we say I do</span><h3>Wedding</h3><p>Saturday, 9 January 2027</p><span class="event-time">11:00 AM</span></div>
+          <div class="event-place"><span class="place-label">St Antony's Church</span><strong>Chengalam East P.O.</strong><small>Kottayam, Kerala</small><a class="text-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=St+Antony%27s+Church+Chengalam+East+PO+Kottayam+Kerala">Get directions ↗</a></div>
+          <a class="event-arrow" href="https://www.google.com/maps/search/?api=1&query=St+Antony%27s+Church+Chengalam+East+PO+Kottayam+Kerala" target="_blank" rel="noopener" aria-label="Open wedding church map">↗</a>
+        </article>
+      </div>
+      <p class="event-note">The fixation date is shown as 28 December 2026, based on the December 2026 / January 2027 event sequence. Fixation and wedding-eve venues are awaiting confirmation.</p>
+      <button class="outline-button calendar-button" id="calendarButton">Add wedding to calendar <span>＋</span></button>
+    </section>
+
+    <section class="gallery-section section-pad" id="gallery">
+      <div class="section-kicker reveal">03 / The little moments</div>
+      <div class="section-heading reveal">
+        <p class="script-small">A collection of us</p><h2>Moments worth <em>keeping.</em></h2>
+      </div>
+      <div class="gallery-controls" role="group" aria-label="Gallery controls">
+        <button class="gallery-control" id="galleryPrevious" type="button" aria-label="Previous photo">←</button>
+        <span class="gallery-counter" id="galleryCounter" aria-live="polite">01 / 09</span>
+        <button class="gallery-control" id="galleryNext" type="button" aria-label="Next photo">→</button>
+      </div>
+      <div class="gallery-grid" id="galleryTrack" role="region" aria-roledescription="carousel" aria-label="Wedding photo gallery" tabindex="0">
+        <button class="gallery-item" type="button" data-position="0" data-full="assets/couple-archway.jpg" aria-label="Show photo 1 of 9: Together"><img src="assets/couple-archway.jpg" alt="Couple holding hands beneath an archway" loading="lazy" decoding="async"><span>01 / Together</span></button>
+        <button class="gallery-item" type="button" data-position="1" data-full="assets/couple-walking.jpg" aria-label="Show photo 2 of 9: Every step"><img src="assets/couple-walking.jpg" alt="Couple walking in the sunshine" loading="lazy" decoding="async"><span>02 / Every step</span></button>
+        <button class="gallery-item" type="button" data-position="2" data-full="assets/couple-tram.jpg" aria-label="Show photo 3 of 9: Little adventures"><img src="assets/couple-tram.jpg" alt="Couple beside a red tram" loading="lazy" decoding="async"><span>03 / Little adventures</span></button>
+        <button class="gallery-item" type="button" data-position="hidden" data-full="pics/1-00005.jpg.jpeg" aria-label="Show photo 4 of 9: A little moment"><img src="pics/1-00005.jpg.jpeg" alt="Amala and Anjo sharing a moment together" loading="lazy" decoding="async"><span>04 / A little moment</span></button>
+        <button class="gallery-item" type="button" data-position="hidden" data-full="pics/1-00012.jpg.jpeg" aria-label="Show photo 5 of 9: Side by side"><img src="pics/1-00012.jpg.jpeg" alt="Amala and Anjo together" loading="lazy" decoding="async"><span>05 / Side by side</span></button>
+        <button class="gallery-item" type="button" data-position="hidden" data-full="pics/1-00022.jpg.jpeg" aria-label="Show photo 6 of 9: Our story"><img src="pics/1-00022.jpg.jpeg" alt="Amala and Anjo enjoying time together" loading="lazy" decoding="async"><span>06 / Our story</span></button>
+        <button class="gallery-item" type="button" data-position="hidden" data-full="pics/1-00029.jpg.jpeg" aria-label="Show photo 7 of 9: Just us"><img src="pics/1-00029.jpg.jpeg" alt="Amala and Anjo smiling together" loading="lazy" decoding="async"><span>07 / Just us</span></button>
+        <button class="gallery-item" type="button" data-position="hidden" data-full="pics/1-00037.jpg.jpeg" aria-label="Show photo 8 of 9: Together always"><img src="pics/1-00037.jpg.jpeg" alt="Amala and Anjo celebrating together" loading="lazy" decoding="async"><span>08 / Together always</span></button>
+        <button class="gallery-item" type="button" data-position="hidden" data-full="pics/1-00054.jpg.jpeg" aria-label="Show photo 9 of 9: To remember"><img src="pics/1-00054.jpg.jpeg" alt="Amala and Anjo making a memory together" loading="lazy" decoding="async"><span>09 / To remember</span></button>
+      </div>
+    </section>
+
+    <section class="invitation-section">
+      <div class="invitation-image"><img src="assets/couple-walking.jpg" alt="Amala and Anjo walking together"></div>
+      <div class="invitation-message reveal">
+        <p class="script-small">With love,</p>
+        <h2>Your presence<br>is our <em>present.</em></h2>
+        <p>With the love and blessings of our families, we would be delighted to celebrate these special moments with you.</p>
+        <p class="invite-signature">Amala & Anjo</p>
+      </div>
+    </section>
+
+    <section class="rsvp-section section-pad" id="rsvp">
+      <div class="section-kicker reveal">04 / Be part of our day</div>
+      <div class="rsvp-wrap">
+        <div class="rsvp-heading reveal"><p class="script-small">Kindly reply</p><h2>Will you<br><em>join us?</em></h2><p>Let us know if you can celebrate with us.</p></div>
+        <form class="rsvp-form reveal" id="rsvpForm">
+          <label for="guestName">Your name</label><input id="guestName" name="name" type="text" placeholder="Enter your name" required>
+          <label>Will you be attending?</label>
+          <div class="radio-row"><label><input type="radio" name="attendance" value="Joyfully accepts" required><span>Joyfully accepts</span></label><label><input type="radio" name="attendance" value="Regretfully declines"><span>Regretfully declines</span></label></div>
+          <label for="guestCount">Number of guests</label><select id="guestCount" name="guests"><option value="1">1 guest</option><option value="2">2 guests</option><option value="3">3 guests</option><option value="4">4 guests</option><option value="5">5 guests</option></select>
+          <label for="guestMessage">A little note (optional)</label><textarea id="guestMessage" name="message" rows="3" placeholder="Send your wishes..."></textarea>
+          <button class="solid-button" type="submit">Send RSVP <span>↗</span></button>
+          <p class="form-note">This starter version prepares an RSVP message to share through your device. Connect a form endpoint or Google Sheet to collect replies centrally.</p>
+          <p class="form-status" id="formStatus" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-monogram">A<span>♡</span>A</div>
+    <p class="script-small">A beautiful beginning</p>
+    <h2>Amala <em>&</em> Anjo</h2>
+    <p>09 January 2027 · Kottayam, Kerala</p>
+    <div class="footer-actions"><button class="text-link" id="shareButton">Share invitation ↗</button><a class="text-link" href="#home">Back to top ↑</a></div>
+    <small>Made with love for Amala & Anjo</small>
+  </footer>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close image">×</button>
+    <img id="lightboxImage" src="" alt="Expanded couple photograph">
+  </div>
+
+  <!-- Optional: add your licensed music file as assets/music.mp3. Browsers require a user gesture before audio can play. -->
+  <audio id="backgroundMusic" src="assets/music.mp3" loop preload="none"></audio>
+  <script src="script.js"></script>
+</body>
+</html>
