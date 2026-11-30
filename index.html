@@ -12,38 +12,57 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="theme-light">
-  <div class="film-gate" id="filmGate" role="dialog" aria-modal="true" aria-label="Wedding invitation film">
-    <div class="film-section" aria-hidden="true">
-      <p class="film-label">A LITTLE STORY OF US · 35MM</p>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none">
+    <defs>
+      <linearGradient id="brass-gradient" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#8a6410"/>
+        <stop offset=".35" stop-color="#f3d98a"/>
+        <stop offset=".65" stop-color="#b8860b"/>
+        <stop offset="1" stop-color="#e9c867"/>
+      </linearGradient>
+      <symbol id="brass-corner" viewBox="0 0 56 56" fill="none" stroke="url(#brass-gradient)" stroke-linecap="round">
+        <path d="M3 54V16C3 8 8 3 16 3H54" stroke-width="2.4"/>
+        <path d="M10 54V24C10 16 16 10 24 10H54" stroke-width="1"/>
+        <path d="M18 18C26 18 26 28 20 28C15 28 15 22 20 22" stroke-width="1.4"/>
+        <circle cx="6" cy="6" r="2.6" fill="url(#brass-gradient)" stroke="none"/>
+      </symbol>
+    </defs>
+  </svg>
 
-      <div class="film-machine">
-        <div class="film-exit-slit">
-          <span></span>
+  <div class="page-scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
+
+  <div class="loading-gate-overlay" id="loading-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+    <div class="card-stage">
+      <div class="envelope-card" id="envelope-card">
+        <div class="gate-interior">
+          <p class="gate-interior-kicker">With grateful hearts</p>
+          <h1 id="gate-title" tabindex="-1">Amala <span>&amp;</span> Anjo</h1>
+          <p class="gate-interior-date">09 January 2027 · Kottayam, Kerala</p>
         </div>
 
-        <div class="film-window">
-          <div class="continuous-film">
-            <div class="film-frame">
-              <img src="assets/couple-tram.jpg" alt="Amala and Anjo">
-              <span>03 · MEMORIES</span>
-            </div>
-            <div class="film-frame">
-              <img src="assets/couple-walking.jpg" alt="Amala and Anjo">
-              <span>02 · TOGETHER</span>
-            </div>
-            <div class="film-frame">
-              <img src="assets/couple-archway.jpg" alt="Amala and Anjo">
-              <span>01 · OUR BEGINNING</span>
-            </div>
-          </div>
+        <div class="envelope-back" aria-hidden="true"></div>
+        <div class="envelope-flap" id="gate-opening-flap" aria-hidden="true">
+          <div class="envelope-flap-face envelope-flap-front"></div>
+          <div class="envelope-flap-face envelope-flap-back"></div>
+        </div>
+        <div class="envelope-pocket" aria-hidden="true"></div>
+        <div class="envelope-cover-copy" aria-hidden="true">
+          <span>Wedding celebration</span>
+          <strong>Amala &amp; Anjo</strong>
+          <span>09 January 2027 · Kottayam, Kerala</span>
+        </div>
+
+        <div class="card-action-container">
+          <p class="gate-status" id="loader-progress-text" role="status" aria-live="polite">Preparing your invitation…</p>
+          <button class="envelope-seal-button" id="open-invitation-btn" type="button" disabled aria-label="Invitation is loading">
+            <span class="loader-progress-ring" id="loader-progress-ring" role="progressbar" aria-label="Invitation loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <span class="seal-monogram" aria-hidden="true">A<span>♡</span>A</span>
+              <span class="loader-progress-percentage" id="loader-progress-percentage">0%</span>
+            </span>
+          </button>
         </div>
       </div>
-
-      <p class="film-caption">EVERY FRAME HOLDS A MEMORY</p>
     </div>
-    <p class="film-status" id="filmStatus" role="status" aria-live="polite"></p>
-    <button class="film-gate-enter" id="startFilm" type="button" aria-label="Start the film with sound">START FILM &amp; SOUND</button>
-    <button class="film-gate-enter" id="enterInvitation" type="button" aria-label="Click to open the wedding invitation" hidden>CLICK TO OPEN</button>
   </div>
 
   <header class="site-header">
@@ -73,6 +92,42 @@
   </header>
 
   <main>
+    <section class="film-hero" id="filmHero" aria-label="Wedding invitation film">
+      <div class="film-section" aria-hidden="true">
+        <p class="film-label">A LITTLE STORY OF US · 35MM</p>
+
+        <div class="film-machine">
+          <div class="film-exit-slit">
+            <span></span>
+          </div>
+
+          <div class="film-window">
+            <div class="continuous-film">
+              <div class="film-frame">
+                <img src="assets/couple-tram.jpg" alt="Amala and Anjo">
+                <span>03 · MEMORIES</span>
+              </div>
+              <div class="film-frame">
+                <img src="assets/couple-walking.jpg" alt="Amala and Anjo">
+                <span>02 · TOGETHER</span>
+              </div>
+              <div class="film-frame">
+                <img src="assets/couple-archway.jpg" alt="Amala and Anjo">
+                <span>01 · OUR BEGINNING</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="film-caption">EVERY FRAME HOLDS A MEMORY</p>
+      </div>
+      <button class="film-action" id="enterInvitation" type="button" aria-label="Scroll to explore the invitation">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 4v15m-6-6 6 6 6-6"/>
+        </svg>
+      </button>
+    </section>
+
     <section class="intro-section section-pad" id="story" tabindex="-1">
       <div class="section-kicker reveal">01 / A little about us</div>
       <div class="intro-grid">
@@ -115,22 +170,22 @@
         <p>We would love to have you with us at every step.</p>
       </div>
       <div class="event-list">
-        <article class="event-card reveal">
+        <article class="event-card reveal" data-reveal-from="left">
           <div class="event-index">01</div><div class="event-info"><span class="event-type">Family celebration</span><h3>Fixation</h3><p>Monday, 28 December 2026</p><span class="event-time">6:00 PM</span></div>
           <div class="event-place"><span class="place-label">Venue</span><strong>To be announced</strong><small>Location details will be shared soon.</small></div>
           <a class="event-arrow" href="#rsvp" aria-label="Ask about fixation details">↗</a>
         </article>
-        <article class="event-card reveal">
+        <article class="event-card reveal" data-reveal-from="right">
           <div class="event-index">02</div><div class="event-info"><span class="event-type">A promise of forever</span><h3>Engagement</h3><p>Saturday, 2 January 2027</p><span class="event-time">11:00 AM</span></div>
           <div class="event-place"><span class="place-label">St. Antony's Syro-Malabar Church</span><strong>Pothy, Vadayar</strong><small>Thalayolaparambu, Kerala</small><a class="text-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=St.+Antony%27s+Syro-Malabar+Church+Pothy+Kalayathumkunnu+Road+Thalayolaparambu+Vadayar+Kerala">Get directions ↗</a></div>
           <a class="event-arrow" href="https://www.google.com/maps/search/?api=1&query=St.+Antony%27s+Syro-Malabar+Church+Pothy+Kalayathumkunnu+Road+Thalayolaparambu+Vadayar+Kerala" target="_blank" rel="noopener" aria-label="Open engagement church map">↗</a>
         </article>
-        <article class="event-card reveal">
+        <article class="event-card reveal" data-reveal-from="left">
           <div class="event-index">03</div><div class="event-info"><span class="event-type">The night before</span><h3>Wedding Eve</h3><p>Thursday, 7 January 2027</p><span class="event-time">7:00 PM</span></div>
           <div class="event-place"><span class="place-label">Venue</span><strong>To be announced</strong><small>Location details will be shared soon.</small></div>
           <a class="event-arrow" href="#rsvp" aria-label="Ask about wedding eve details">↗</a>
         </article>
-        <article class="event-card reveal">
+        <article class="event-card reveal" data-reveal-from="right">
           <div class="event-index">04</div><div class="event-info"><span class="event-type">The day we say I do</span><h3>Wedding</h3><p>Saturday, 9 January 2027</p><span class="event-time">11:00 AM</span></div>
           <div class="event-place"><span class="place-label">St Antony's Church</span><strong>Chengalam East P.O.</strong><small>Kottayam, Kerala</small><a class="text-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=St+Antony%27s+Church+Chengalam+East+PO+Kottayam+Kerala">Get directions ↗</a></div>
           <a class="event-arrow" href="https://www.google.com/maps/search/?api=1&query=St+Antony%27s+Church+Chengalam+East+PO+Kottayam+Kerala" target="_blank" rel="noopener" aria-label="Open wedding church map">↗</a>
