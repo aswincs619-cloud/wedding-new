@@ -2,152 +2,122 @@
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
-const filmGate = $("#filmGate");
-const startFilm = $("#startFilm");
+const loadingGate = $("#loading-gate");
+const envelopeCard = $("#envelope-card");
+const gateOpeningFlap = $("#gate-opening-flap");
+const gateTitle = $("#gate-title");
+const openInvitationButton = $("#open-invitation-btn");
+const loaderProgressRing = $("#loader-progress-ring");
+const loaderProgressText = $("#loader-progress-text");
+const loaderProgressPercentage = $("#loader-progress-percentage");
 const enterInvitation = $("#enterInvitation");
-const filmStrip = $(".continuous-film");
-const filmStatus = $("#filmStatus");
-const firstSection = $("#story");
-const reelAudioStartOffset = 0.03;
-const reelAudioLead = 0.8;
-const reelTicksPerSecond = 30;
-const reelTickDuration = 0.012;
+const filmHero = $("#filmHero");
 
-function playReelSound(audioContext, duration) {
-  const movements = [
-    { start: 0, duration: duration * 0.15 },
-    { start: duration / 3, duration: duration * (0.51667 - 0.33333) },
-    { start: duration * 2 / 3, duration: duration * (0.88333 - 0.66667) }
-  ];
-  const startTime = audioContext.currentTime + reelAudioStartOffset;
-
-  movements.forEach(movement => {
-    const start = startTime + movement.start;
-    for (let tick = 0; ; tick += 1) {
-      const tickTime = start + tick / reelTicksPerSecond;
-      if (tickTime + reelTickDuration > start + movement.duration) break;
-
-      const oscillator = audioContext.createOscillator();
-      const tickGain = audioContext.createGain();
-      oscillator.type = "square";
-      oscillator.frequency.setValueAtTime(1800 + tick % 2 * 250, tickTime);
-      oscillator.frequency.exponentialRampToValueAtTime(900, tickTime + 0.008);
-      tickGain.gain.setValueAtTime(0.0001, tickTime);
-      tickGain.gain.exponentialRampToValueAtTime(0.05, tickTime + 0.001);
-      tickGain.gain.exponentialRampToValueAtTime(0.0001, tickTime + reelTickDuration);
-      oscillator.connect(tickGain);
-      tickGain.connect(audioContext.destination);
-      oscillator.start(tickTime);
-      oscillator.stop(tickTime + 0.015);
-    }
-  });
-  return startTime;
-}
-
-if (filmGate && startFilm && enterInvitation && filmStrip && filmStatus) {
-  const backgroundElements = $$("body > :not(#filmGate):not(script)");
-  document.body.classList.add("film-gate-open");
+if (loadingGate && envelopeCard && gateOpeningFlap && gateTitle && openInvitationButton &&
+    loaderProgressRing && loaderProgressText && loaderProgressPercentage) {
+  const backgroundElements = $$("body > :not(#loading-gate):not(script):not(svg)");
+  let isOpening = false;
+  document.body.classList.add("gate-active");
   backgroundElements.forEach(element => {
     element.inert = true;
     element.setAttribute("aria-hidden", "true");
   });
-  startFilm.focus();
+  gateTitle.focus();
 
-  let isClosing = false;
-  let isPlaying = false;
-  let isFinished = false;
-  let reelAudioContext = null;
-  const showOpenButton = () => {
-    startFilm.hidden = true;
-    enterInvitation.hidden = false;
-    enterInvitation.focus();
+  const imageSources = Array.from(new Set(
+    $$(".film-frame img").map(image => image.currentSrc || image.src)
+  ));
+  let completedImages = 0;
+  const failedImages = [];
+  const updateGateProgress = () => {
+    const progress = imageSources.length
+      ? Math.round(completedImages / imageSources.length * 100)
+      : 100;
+    loaderProgressRing.style.setProperty("--progress", `${progress * 3.6}deg`);
+    loaderProgressRing.setAttribute("aria-valuenow", String(progress));
+    loaderProgressPercentage.textContent = `${progress}%`;
   };
-  const startFilmAnimation = () => {
-    if (isFinished) return;
-    startFilm.textContent = "FILM PLAYING";
-    startFilm.setAttribute("aria-label", "Film playing");
-    filmGate.classList.add("is-playing");
-  };
-
-  startFilm.addEventListener("click", () => {
-    if (isPlaying) return;
-    isPlaying = true;
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      showOpenButton();
-      return;
+  const preloadGateImage = source => new Promise(resolve => {
+    const image = new Image();
+    image.onload = () => resolve(true);
+    image.onerror = () => resolve(false);
+    image.src = source;
+    if (image.complete) {
+      window.setTimeout(() => resolve(image.naturalWidth > 0), 0);
     }
+  });
 
-    const durationValue = getComputedStyle(filmStrip).animationDuration;
-    const duration = parseFloat(durationValue) / (durationValue.endsWith("ms") ? 1000 : 1);
-    startFilm.textContent = "REEL SOUND";
-    startFilm.setAttribute("aria-label", "Reel sound starting");
+  updateGateProgress();
+  Promise.all(imageSources.map(source => preloadGateImage(source).then(loaded => {
+    completedImages += 1;
+    if (!loaded) failedImages.push(source);
+    updateGateProgress();
+  }))).then(() => {
+    document.body.classList.add("gate-ready");
+    loaderProgressText.textContent = failedImages.length
+      ? "Some photos could not be loaded. You can still open the invitation."
+      : "Your invitation is ready.";
+    openInvitationButton.disabled = false;
+    openInvitationButton.setAttribute("aria-label", "Break the wax seal to open the invitation");
+    openInvitationButton.focus();
+  }).catch(error => {
+    console.error("Unable to prepare the invitation gate.", error);
+    loaderProgressText.textContent = "Unable to prepare the invitation. Please reload.";
+  });
 
-    if (typeof window.AudioContext === "function") {
-      try {
-        reelAudioContext = new window.AudioContext();
-        reelAudioContext.resume().then(() => {
-          if (isFinished) return;
-          if (reelAudioContext.state !== "running") {
-            throw new Error("The audio context did not start.");
-          }
-          const firstTickTime = playReelSound(reelAudioContext, duration);
-          const animationDelay = Math.max(0, firstTickTime + reelAudioLead - reelAudioContext.currentTime);
-          window.setTimeout(startFilmAnimation, animationDelay * 1000);
-        }).catch(error => {
-          if (isFinished) return;
-          console.error("Unable to start the film reel sound.", error);
-          filmStatus.textContent = "Sound is unavailable; the film will play silently.";
-          startFilmAnimation();
+  openInvitationButton.addEventListener("click", () => {
+    if (isOpening || openInvitationButton.disabled) return;
+    isOpening = true;
+    envelopeCard.classList.add("is-opening");
+    openInvitationButton.setAttribute("aria-label", "Opening the wedding invitation");
+    loaderProgressText.textContent = "Opening your invitation…";
+
+    const durationValue = getComputedStyle(gateOpeningFlap).transitionDuration.split(",")[0].trim();
+    const duration = parseFloat(durationValue) * (durationValue.endsWith("ms") ? 1 : 1000);
+    let hasOpened = false;
+    let fallbackTimer;
+    const finishOpening = () => {
+      if (hasOpened) return;
+      hasOpened = true;
+      gateOpeningFlap.removeEventListener("transitionend", onFlapOpened);
+      window.clearTimeout(fallbackTimer);
+      if (filmHero) filmHero.classList.add("is-playing");
+      loadingGate.classList.add("is-closing");
+      window.setTimeout(() => {
+        loadingGate.remove();
+        document.body.classList.remove("gate-active", "gate-ready");
+        backgroundElements.forEach(element => {
+          element.inert = false;
+          element.removeAttribute("aria-hidden");
         });
-      } catch (error) {
-        console.error("Unable to start the film reel sound.", error);
-        filmStatus.textContent = "Sound is unavailable; the film will play silently.";
-        startFilmAnimation();
-      }
-    } else {
-      filmStatus.textContent = "Sound is unavailable in this browser; the film will play silently.";
-      startFilmAnimation();
-    }
+        if (enterInvitation) enterInvitation.focus({ preventScroll: true });
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 550);
+    };
+    const onFlapOpened = event => {
+      if (event.propertyName === "transform") finishOpening();
+    };
+
+    gateOpeningFlap.addEventListener("transitionend", onFlapOpened);
+    fallbackTimer = window.setTimeout(finishOpening, duration + 100);
   });
 
-  filmStrip.addEventListener("animationend", event => {
-    if (event.animationName !== "filmRoll") return;
-    isFinished = true;
-    showOpenButton();
-    if (reelAudioContext && reelAudioContext.state !== "closed") {
-      reelAudioContext.close().catch(error => {
-        console.error("Unable to close the film reel audio context.", error);
-      });
-    }
-  });
-
-  enterInvitation.addEventListener("click", () => {
-    if (isClosing) return;
-    isClosing = true;
-    filmGate.classList.add("is-closing");
-    const closeDelay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800;
-    setTimeout(() => {
-      filmGate.remove();
-      document.body.classList.remove("film-gate-open");
-      backgroundElements.forEach(element => {
-        element.inert = false;
-        element.removeAttribute("aria-hidden");
-      });
-      const root = document.documentElement;
-      const previousScrollBehavior = root.style.scrollBehavior;
-      root.style.scrollBehavior = "auto";
-      window.scrollTo(0, 0);
-      root.style.scrollBehavior = previousScrollBehavior;
-      if (firstSection) firstSection.focus({ preventScroll: true });
-    }, closeDelay);
-  });
-
-  filmGate.addEventListener("keydown", event => {
+  loadingGate.addEventListener("keydown", event => {
     if (event.key === "Tab") {
       event.preventDefault();
-      (enterInvitation.hidden ? startFilm : enterInvitation).focus();
+      if (openInvitationButton.disabled) gateTitle.focus();
+      else openInvitationButton.focus();
     }
+  });
+}
+
+const firstSection = $("#story");
+if (enterInvitation && firstSection) {
+  enterInvitation.addEventListener("click", () => {
+    firstSection.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+    });
+    firstSection.focus({ preventScroll: true });
   });
 }
 
@@ -247,6 +217,41 @@ const revealObserver = new IntersectionObserver((entries, observer) => {
   });
 }, { threshold: 0.13 });
 $$(".reveal").forEach(el => revealObserver.observe(el));
+
+const scrollProgress = $("#scrollProgress");
+if (scrollProgress) {
+  let progressFrame = 0;
+  const updateScrollProgress = () => {
+    if (progressFrame) return;
+    progressFrame = window.requestAnimationFrame(() => {
+      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = scrollableHeight > 0 ? window.scrollY / scrollableHeight : 0;
+      scrollProgress.style.transform = `scaleX(${progress})`;
+      progressFrame = 0;
+    });
+  };
+  window.addEventListener("scroll", updateScrollProgress, { passive: true });
+  window.addEventListener("resize", updateScrollProgress);
+  updateScrollProgress();
+}
+
+const navigationSections = ["story", "events", "gallery", "rsvp"]
+  .map(id => document.getElementById(id))
+  .filter(Boolean);
+const sectionNavigationLinks = $$("nav a[href^='#']");
+const sectionNavigationObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    sectionNavigationLinks.forEach(link => {
+      if (link.hash === `#${entry.target.id}`) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  });
+}, { rootMargin: "-42% 0px -50% 0px" });
+navigationSections.forEach(section => sectionNavigationObserver.observe(section));
 
 const lightbox = $("#lightbox"), lightboxImage = $("#lightboxImage");
 const galleryTrack = $("#galleryTrack");
