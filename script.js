@@ -1,115 +1,65 @@
-// Amala & Anjo — interactions and progressive enhancement
+// Aarav & Diya — interactions and progressive enhancement
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
-const loadingGate = $("#loading-gate");
-const envelopeCard = $("#envelope-card");
-const gateOpeningFlap = $("#gate-opening-flap");
-const gateTitle = $("#gate-title");
-const openInvitationButton = $("#open-invitation-btn");
-const loaderProgressRing = $("#loader-progress-ring");
-const loaderProgressText = $("#loader-progress-text");
-const loaderProgressPercentage = $("#loader-progress-percentage");
-const enterInvitation = $("#enterInvitation");
+const entryLoader = $("#entryLoader");
+const entryOpen = $("#entryOpen");
 const filmHero = $("#filmHero");
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let heroRevealStarted = false;
+const revealFilmHero = () => {
+  if (!filmHero || heroRevealStarted) return;
+  heroRevealStarted = true;
+  filmHero.classList.add("is-entered");
+  window.setTimeout(() => filmHero.classList.add("is-reeling"), prefersReducedMotion ? 0 : 450);
+};
 
-if (loadingGate && envelopeCard && gateOpeningFlap && gateTitle && openInvitationButton &&
-    loaderProgressRing && loaderProgressText && loaderProgressPercentage) {
-  const backgroundElements = $$("body > :not(#loading-gate):not(script):not(svg)");
-  let isOpening = false;
-  document.body.classList.add("gate-active");
-  backgroundElements.forEach(element => {
-    element.inert = true;
-    element.setAttribute("aria-hidden", "true");
-  });
-  gateTitle.focus();
+if (entryLoader && entryOpen) {
+  const pageContent = [$(".site-header"), $("main"), $(".footer")].filter(Boolean);
+  document.body.classList.add("entry-locked");
+  pageContent.forEach(element => { element.inert = true; });
 
-  const imageSources = Array.from(new Set(
-    $$(".film-frame img").map(image => image.currentSrc || image.src)
-  ));
-  let completedImages = 0;
-  const failedImages = [];
-  const updateGateProgress = () => {
-    const progress = imageSources.length
-      ? Math.round(completedImages / imageSources.length * 100)
-      : 100;
-    loaderProgressRing.style.setProperty("--progress", `${progress * 3.6}deg`);
-    loaderProgressRing.setAttribute("aria-valuenow", String(progress));
-    loaderProgressPercentage.textContent = `${progress}%`;
+  const finishOpening = () => {
+    entryLoader.remove();
+    document.body.classList.remove("entry-locked");
+    document.body.classList.remove("entry-opening");
+    pageContent.forEach(element => { element.inert = false; });
+    revealFilmHero();
+    if (filmHero) filmHero.focus({ preventScroll: true });
   };
-  const preloadGateImage = source => new Promise(resolve => {
-    const image = new Image();
-    image.onload = () => resolve(true);
-    image.onerror = () => resolve(false);
-    image.src = source;
-    if (image.complete) {
-      window.setTimeout(() => resolve(image.naturalWidth > 0), 0);
-    }
-  });
 
-  updateGateProgress();
-  Promise.all(imageSources.map(source => preloadGateImage(source).then(loaded => {
-    completedImages += 1;
-    if (!loaded) failedImages.push(source);
-    updateGateProgress();
-  }))).then(() => {
-    document.body.classList.add("gate-ready");
-    loaderProgressText.textContent = failedImages.length
-      ? "Some photos could not be loaded. You can still open the invitation."
-      : "Your invitation is ready.";
-    openInvitationButton.disabled = false;
-    openInvitationButton.setAttribute("aria-label", "Break the wax seal to open the invitation");
-    openInvitationButton.focus();
-  }).catch(error => {
-    console.error("Unable to prepare the invitation gate.", error);
-    loaderProgressText.textContent = "Unable to prepare the invitation. Please reload.";
-  });
-
-  openInvitationButton.addEventListener("click", () => {
-    if (isOpening || openInvitationButton.disabled) return;
-    isOpening = true;
-    envelopeCard.classList.add("is-opening");
-    openInvitationButton.setAttribute("aria-label", "Opening the wedding invitation");
-    loaderProgressText.textContent = "Opening your invitation…";
-
-    const durationValue = getComputedStyle(gateOpeningFlap).transitionDuration.split(",")[0].trim();
-    const duration = parseFloat(durationValue) * (durationValue.endsWith("ms") ? 1 : 1000);
-    let hasOpened = false;
-    let fallbackTimer;
-    const finishOpening = () => {
-      if (hasOpened) return;
-      hasOpened = true;
-      gateOpeningFlap.removeEventListener("transitionend", onFlapOpened);
-      window.clearTimeout(fallbackTimer);
-      if (filmHero) filmHero.classList.add("is-playing");
-      loadingGate.classList.add("is-closing");
-      window.setTimeout(() => {
-        loadingGate.remove();
-        document.body.classList.remove("gate-active", "gate-ready");
-        backgroundElements.forEach(element => {
-          element.inert = false;
-          element.removeAttribute("aria-hidden");
-        });
-        if (enterInvitation) enterInvitation.focus({ preventScroll: true });
-        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-      }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 550);
+  if (prefersReducedMotion) {
+    entryOpen.addEventListener("click", finishOpening, { once: true });
+  } else {
+    let openingStarted = false;
+    let openingFinished = false;
+    const completeOpening = () => {
+      if (openingFinished) return;
+      openingFinished = true;
+      finishOpening();
     };
-    const onFlapOpened = event => {
-      if (event.propertyName === "transform") finishOpening();
+    const openEnvelope = () => {
+      if (openingStarted) return;
+      openingStarted = true;
+      document.body.classList.add("entry-opening");
+      entryLoader.classList.add("is-opening");
+      revealFilmHero();
+      window.setTimeout(completeOpening, 5000);
     };
 
-    gateOpeningFlap.addEventListener("transitionend", onFlapOpened);
-    fallbackTimer = window.setTimeout(finishOpening, duration + 100);
-  });
+    entryLoader.addEventListener("animationend", event => {
+      if (event.target === entryLoader && event.animationName === "entryLoaderDismiss") completeOpening();
+    });
+    entryOpen.addEventListener("click", openEnvelope);
+  }
 
-  loadingGate.addEventListener("keydown", event => {
-    if (event.key === "Tab") {
-      event.preventDefault();
-      if (openInvitationButton.disabled) gateTitle.focus();
-      else openInvitationButton.focus();
-    }
-  });
+  entryOpen.focus({ preventScroll: true });
+} else {
+  if (entryLoader) entryLoader.remove();
+  revealFilmHero();
 }
+
+const enterInvitation = $("#enterInvitation");
 
 const firstSection = $("#story");
 if (enterInvitation && firstSection) {
@@ -188,8 +138,8 @@ if (music && musicToggle) {
   });
 }
 
-// Countdown to the wedding ceremony: 9 January 2027, 11:00 AM India Standard Time.
-const weddingDate = new Date("2027-01-09T11:00:00+05:30").getTime();
+// Countdown to the wedding ceremony: 13 February 2027, 11:00 AM India Standard Time.
+const weddingDate = new Date("2027-02-13T11:00:00+05:30").getTime();
 function updateCountdown() {
   let distance = weddingDate - Date.now();
   if (distance <= 0) {
@@ -267,7 +217,7 @@ function updateGallery() {
     if (offset > galleryItems.length / 2) offset -= galleryItems.length;
     if (offset < -galleryItems.length / 2) offset += galleryItems.length;
     const visible = Math.abs(offset) <= 2;
-    const title = item.querySelector("span").textContent.replace(/^\d+\s*\/\s*/, "");
+    const title = item.dataset.title;
     item.dataset.position = visible ? String(offset) : "hidden";
     item.setAttribute("aria-hidden", String(!visible));
     item.setAttribute("aria-current", String(offset === 0));
@@ -331,17 +281,17 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeLightbo
 // Download a calendar invitation (.ics) for the wedding ceremony.
 $("#calendarButton").addEventListener("click", () => {
   const ics = [
-    "BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Amala and Anjo//Wedding Invitation//EN",
-    "CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:amala-anjo-wedding-20270109@example.com",
-    "DTSTAMP:20261129T000000Z","DTSTART:20270109T053000Z","DTEND:20270109T073000Z",
-    "SUMMARY:Wedding of Amala Saju and Anjo Thomas",
-    "LOCATION:St Antony's Church, Chengalam East P.O., Kottayam, Kerala",
-    "DESCRIPTION:Wedding ceremony of Amala Saju and Anjo Thomas. Ceremony begins at 11:00 AM IST.",
+    "BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Aarav and Diya//Wedding Invitation//EN",
+    "CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:aarav-diya-wedding-20270213@example.com",
+    "DTSTAMP:20261225T000000Z","DTSTART:20270213T053000Z","DTEND:20270213T073000Z",
+    "SUMMARY:Wedding of Aarav Menon and Diya Nair",
+    "LOCATION:Willowbrook Chapel, Garden Lane, Mysuru, Karnataka",
+    "DESCRIPTION:Wedding ceremony of Aarav Menon and Diya Nair. Ceremony begins at 11:00 AM IST.",
     "END:VEVENT","END:VCALENDAR"
   ].join("\\r\\n");
   const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement("a"); a.href = url; a.download = "Amala-and-Anjo-Wedding.ics";
+  const a = document.createElement("a"); a.href = url; a.download = "Aarav-and-Diya-Wedding.ics";
   document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
 });
 
@@ -350,14 +300,14 @@ $("#rsvpForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const data = new FormData(event.currentTarget);
   const message = [
-    "Wedding RSVP — Amala & Anjo",
+    "Wedding RSVP — Aarav & Diya",
     `Name: ${data.get("name")}`,
     `Attendance: ${data.get("attendance")}`,
     `Guests: ${data.get("guests")}`,
     `Message: ${data.get("message") || "—"}`
   ].join("\\n");
   if (navigator.share) {
-    try { await navigator.share({ title: "Wedding RSVP — Amala & Anjo", text: message }); }
+    try { await navigator.share({ title: "Wedding RSVP — Aarav & Diya", text: message }); }
     catch (err) { if (err.name !== "AbortError") $("#formStatus").textContent = "Your RSVP message is ready, but sharing was unavailable."; }
   } else if (navigator.clipboard) {
     try {
@@ -371,7 +321,7 @@ $("#rsvpForm").addEventListener("submit", async (event) => {
 
 // Share the invitation URL.
 $("#shareButton").addEventListener("click", async () => {
-  const shareData = { title: "Amala & Anjo — Wedding Invitation", text: "Join us as we celebrate Amala and Anjo.", url: location.href };
+  const shareData = { title: "Aarav & Diya — Wedding Invitation", text: "Join us as we celebrate Aarav and Diya.", url: location.href };
   try {
     if (navigator.share) await navigator.share(shareData);
     else if (navigator.clipboard) {
